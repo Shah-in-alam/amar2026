@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>আমার ২০২৬</title>
-<meta name="claude:search" content="A Bangla year-end card maker styled as a funny boarding pass for the flight from 2026 to 2027. A big start screen leads into one playful question at a time, including your best dialog of the year, with joking reactions and little sound effects, then a story-style year in review with big counting numbers, and finally the boarding pass prints out with confetti, showing your seat, class, extra luggage of tea cups and traffic hours, and your dialog. You can add your own photo. Similar to Spotify Wrapped.">
+<meta name="claude:search" content="A Bangla year-end card maker styled as a funny boarding pass for the flight from 2026 to 2027. A start screen with a live countdown to the new year leads into one playful question at a time, then a story-style year in review, and finally the boarding pass prints out with confetti. You can add your own photo, download a post or story sized image, copy a ready caption, and send a challenge link so a friend can compare tea cups, traffic hours and screen time. Similar to Spotify Wrapped.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;800&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
@@ -57,9 +57,11 @@ button{cursor:pointer}
 </style>
 <section id="intro">
   <div>
+    <p id="chal" class="chal" hidden></p>
     <h1>আমার ২০২৬</h1>
     <p class="sub">পুরো বছরটা টিকে গেছো? এবার ২০২৭ এর ফ্লাইটে ওঠার পালা। তোমার <b>বোর্ডিং পাস</b> নাও, আর বন্ধুদের দেখাও কার লাগেজে বেশি চা।</p>
     <button class="go" id="start">আমার বোর্ডিং পাস নাও →</button>
+    <div class="cd" aria-live="off"><span>২০২৭ এর ফ্লাইট ছাড়তে বাকি</span><b id="cdT"></b></div>
     <ul class="facts"><li><b>১০টা</b> মজার প্রশ্ন</li><li>নিজের <b>ছবি</b> দাও</li><li><b>১ মিনিট</b> লাগবে</li><li>ফেসবুকে <b>শেয়ার</b> করো</li></ul>
   </div>
   <div><div class="slot" id="introSlot"></div><p class="sample">নমুনা বোর্ডিং পাস</p></div>
@@ -146,15 +148,38 @@ input[type=range]{width:100%;height:44px;accent-color:var(--yel)}
     <div class="acts">
       <button id="dl">ছবি ডাউনলোড করো</button>
       <button id="sh" hidden>ফেসবুকে শেয়ার করো</button>
+      <button id="chg">বন্ধুকে চ্যালেঞ্জ করো</button>
+      <div class="row2"><button id="dls">স্টোরি সাইজে (৯:১৬)</button><button id="cap">ক্যাপশন কপি</button></div>
       <div class="row2"><button id="cp">লিংক কপি</button><button id="redo">উত্তর বদলাও</button></div>
       <div class="row2"><button class="phbtn"></button><button class="phdel" hidden>ছবি সরাও</button></div>
     </div>
     <p id="msg" role="status"></p>
     <p class="tip">ট্যাগ করো সেই বন্ধুকে যে সবসময় বলে "এইতো বের হচ্ছি"।</p>
+    <div id="vs" class="vs" hidden>
+      <h3 id="vsH"></h3>
+      <div id="vsRows"></div>
+      <p id="vsV" class="vsv"></p>
+    </div>
   </div>
   <div class="printer"><div class="paper"><div class="slot" id="doneSlot"></div></div></div>
 </section>
 </div>
+<style>
+.chal{display:inline-block;margin:0 0 18px;padding:10px 18px;border-radius:16px;background:var(--pink);color:#3a0716;font-weight:700;font-size:18px;transform:rotate(-1deg)}
+.cd{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin-top:22px;padding:10px 16px;border-radius:14px;background:#073f30;border:2px dashed var(--line)}
+.cd span{color:var(--soft);font-weight:600}
+.cd b{font:800 26px "Baloo Da 2",sans-serif;color:var(--yel);font-variant-numeric:tabular-nums}
+#chg{background:var(--pink);color:#3a0716;box-shadow:0 6px 0 #c25b7e}
+.vs{margin-top:22px;padding:18px;border-radius:20px;background:var(--panel);max-width:520px}
+.vs h3{margin:0 0 12px;font:800 24px "Baloo Da 2",sans-serif;color:var(--yel)}
+.vr{margin:0 0 12px}
+.vr p{margin:0 0 4px;font-weight:700}
+.vb{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:4px 10px;align-items:center;font-size:15px}
+.vb i{display:block;height:12px;border-radius:9px;background:var(--yel);min-width:4px}
+.vb i.f{background:var(--pink)}
+.vb em{font-style:normal;color:var(--soft)}
+.vsv{margin:6px 0 0;font:800 22px "Baloo Da 2",sans-serif;color:var(--mint)}
+</style>
 <div id="burst" aria-hidden="true"></div>
 <input type="file" id="photoIn" accept="image/*" hidden>
 <style>
@@ -581,6 +606,8 @@ function story(){
     {bg:"#ff8fb1", ink:"#3a0716", lab:"তুমি বলেছো \"কালকে থেকে শুরু করবো\"", n:S.kal, u:"বার",
      t:"আর সেই কালকে এখনো আসেনি।"},
     {bg:"#0b3d2e", ink:"#ffc93c", lab:"তোমার বছরের সেরা ডায়লগ", title:"“" + (S.dlg || "").trim() + "”", t:"এটা দিয়ে একটা টি-শার্ট বানানো উচিত।"},
+    ...(FR ? [{bg:"#ff8fb1", ink:"#3a0716", lab:`আর ${FR.n} খেয়েছে`, n:FR.t*365, u:"কাপ চা",
+      t: FR.t === S.tea ? "সমান সমান! চা-বন্ধু তোমরা।" : FR.t > S.tea ? `মানে তোমার চেয়ে ${bn((FR.t-S.tea)*365)} কাপ বেশি!` : `মানে তুমি ${bn((S.tea-FR.t)*365)} কাপ এগিয়ে!`}] : []),
     {bg:"#f4364c", ink:"#fff", lab:"আর ২০২৭ এর ফ্লাইটে তোমার ক্লাস...", title:p[1], t:p[2]},
   ];
   const R = $("reveal"); let i = 0, tm, raf;
@@ -616,7 +643,7 @@ function story(){
   $("skip").focus({preventScroll:true});
 }
 function reveal(){
-  show("done"); syncPhoto(); beep(SND.win);
+  show("done"); syncPhoto(); renderVs(); beep(SND.win);
   const s = $("doneSlot"); s.classList.remove("print"); void s.offsetWidth; s.classList.add("print");
   if(!matchMedia("(prefers-reduced-motion:reduce)").matches) burst();
 }
@@ -636,17 +663,99 @@ $("bgfx").innerHTML = Array.from({length:18}, (_,i) => {
   return `<i style="left:${(i*53)%100}%;width:${s}px;height:${s*1.4}px;background:${c};animation-duration:${14+(i*5)%12}s;animation-delay:-${(i*3)%14}s"></i>`;
 }).join("");
 
+// ---------- countdown ----------
+function tickCD(){
+  const now = new Date(), tgt = new Date(now.getFullYear() + 1, 0, 1), el = $("cdT");
+  if(now.getFullYear() >= 2027){ el.textContent = "ফ্লাইট ছেড়ে দিয়েছে! শুভ নববর্ষ"; return; }
+  let d = Math.max(0, tgt - now) / 1000;
+  const dd = Math.floor(d / 86400); d -= dd * 86400;
+  const p = n => String(Math.floor(n)).padStart(2, "0").replace(/\d/g, c => "০১২৩৪৫৬৭৮৯"[c]);
+  el.textContent = `${bn(dd)} দিন ${p(d/3600)}:${p(d%3600/60)}:${p(d%60)}`;
+}
+tickCD(); setInterval(tickCD, 1000);
+
+// ---------- friend challenge ----------
+const b64e = o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const b64d = t => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,"+").replace(/_/g,"/")), c => c.charCodeAt(0))));
+const num = (v, lo, hi) => Math.min(hi, Math.max(lo, Number(v) || 0));
+let FR = null;
+try{
+  const q = new URLSearchParams(location.search).get("f");
+  if(q){
+    const o = b64d(q);
+    FR = {n:String(o.n || "বন্ধু").slice(0, 22), t:num(o.t,0,10), j:num(o.j,0,4), s:num(o.s,1,14), k:num(o.k,0,365), d:String(o.d || "").slice(0, 40), p:String(o.p || "").slice(0, 30)};
+    $("chal").textContent = `${FR.n} তোমাকে চ্যালেঞ্জ করেছে! দেখো কার লাগেজে বেশি চা।`;
+    $("chal").hidden = false;
+  }
+}catch(e){ FR = null; }
+function shareLink(){
+  const u = new URL(location.href); u.hash = ""; u.search = "";
+  u.searchParams.set("f", b64e({n:(S.name||"").trim(), t:S.tea, j:S.jam, s:S.scr, k:S.kal, d:(S.dlg||"").trim(), p:persona()[1]}));
+  return u.toString();
+}
+$("chg").addEventListener("click", async () => {
+  const link = shareLink(), text = `২০২৭ এর ফ্লাইটে আমার বোর্ডিং পাস নিয়েছি। তুমি কি আমার চেয়ে বেশি চা খাও? দেখো:`;
+  try{ if(navigator.share){ await navigator.share({text, url:link}); return; } }catch(e){ if(e.name === "AbortError") return; }
+  try{ await navigator.clipboard.writeText(text + " " + link); msg("চ্যালেঞ্জ লিংক কপি হয়েছে! বন্ধুকে মেসেঞ্জারে পাঠাও।"); }
+  catch(e){ msg("কপি করা গেল না।"); }
+});
+function renderVs(){
+  if(!FR){ $("vs").hidden = true; return; }
+  const me = (S.name || "তুমি").trim() || "তুমি";
+  const rows = [
+    ["বছরে চা (কাপ)", S.tea*365, FR.t*365],
+    ["জ্যামে (ঘণ্টা)", S.jam*365, FR.j*365],
+    ["ফোনে (দিন)", Math.round(S.scr*365/24), Math.round(FR.s*365/24)],
+    ["\"কালকে থেকে\" (বার)", S.kal, FR.k],
+  ];
+  let w = 0, l = 0;
+  $("vsH").textContent = `${me} বনাম ${FR.n}`;
+  const box = $("vsRows"); box.textContent = "";
+  rows.forEach(r => {
+    const mx = Math.max(r[1], r[2], 1); if(r[1] > r[2]) w++; else if(r[1] < r[2]) l++;
+    const d = document.createElement("div"); d.className = "vr";
+    const p = document.createElement("p"); p.textContent = r[0]; d.appendChild(p);
+    const g = document.createElement("div"); g.className = "vb";
+    [[me, r[1], ""], [FR.n, r[2], "f"]].forEach(([nm, v, c]) => {
+      const a = document.createElement("em"); a.textContent = nm;
+      const bar = document.createElement("div"); const i = document.createElement("i"); i.className = c; i.style.width = (v / mx * 100) + "%"; bar.appendChild(i);
+      const n = document.createElement("b"); n.textContent = bn(v);
+      g.append(a, bar, n);
+    });
+    d.appendChild(g); box.appendChild(d);
+  });
+  $("vsV").textContent = w > l ? `${me} ${bn(w)}–${bn(l)} এ এগিয়ে! বছরের আসল সার্ভাইভার।` : w < l ? `${FR.n} ${bn(l)}–${bn(w)} এ এগিয়ে! পরের বছর চেষ্টা করো।` : `${bn(w)}–${bn(l)}, সমান সমান! একসাথে চা খেতে যাও।`;
+  $("vs").hidden = false;
+}
+
 // ---------- download / share ----------
 function msg(t){ $("msg").textContent = t; clearTimeout(msg.t); msg.t = setTimeout(() => $("msg").textContent = "", 4000); }
 const blob = () => new Promise(r => cv.toBlob(r, "image/png"));
 const fname = "boarding-pass-2027.png";
 let dls = null;
-$("dl").addEventListener("click", async () => {
-  const b = await blob();
-  if(dls){ try{ await dls.save({filename: fname, data: b}); msg("ছবি সেভ হয়েছে!"); }catch(e){ msg("ডাউনলোড বাতিল হয়েছে।"); } return; }
-  const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+async function save(b, name){
+  if(dls){ try{ await dls.save({filename: name, data: b}); msg("ছবি সেভ হয়েছে!"); }catch(e){ msg("ডাউনলোড বাতিল হয়েছে।"); } return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   msg("ডাউনলোড শুরু হয়েছে। না হলে কার্ডে লং-প্রেস করে সেভ করো।");
+}
+$("dl").addEventListener("click", async () => save(await blob(), fname));
+$("dls").addEventListener("click", async () => {
+  const c2 = document.createElement("canvas"); c2.width = 1080; c2.height = 1920;
+  const y = c2.getContext("2d");
+  const g = y.createLinearGradient(0,0,0,1920); g.addColorStop(0,"#0b5d45"); g.addColorStop(1,"#073f30");
+  y.fillStyle = g; y.fillRect(0,0,1080,1920);
+  y.drawImage(cv, 0, 300, 1080, 1350);
+  y.textAlign = "center";
+  y.fillStyle = "#ffc93c"; y.font = F(800,86); y.fillText("২০২৭ এর ফ্লাইটে উঠছি!", 540, 190);
+  y.fillStyle = "#fff7e3"; y.font = F(600,40,"Hind Siliguri"); y.fillText("আমার বোর্ডিং পাস রেডি, তোমারটা কই?", 540, 256);
+  y.fillStyle = "#ffc93c"; y.beginPath(); y.roundRect(140,1720,800,120,60); y.fill();
+  y.fillStyle = "#2a1d00"; y.font = F(800,44); y.fillText(SITE, 540, 1795);
+  save(await new Promise(r => c2.toBlob(r, "image/png")), "boarding-pass-2027-story.png");
+});
+$("cap").addEventListener("click", async () => {
+  const t = `২০২৭ এর ফ্লাইটে আমার সিট কনফার্ম ✈️\nক্লাস: ${persona()[1]}\nবছরের সেরা ডায়লগ: "${(S.dlg||"").trim()}"\nলাগেজে ${bn(S.tea*365)} কাপ চা 😅\n\nতোমার বোর্ডিং পাস নাও 👉 ${SITE.startsWith("http") ? SITE : "https://" + SITE}\n#আমার২০২৬ #বোর্ডিংপাস২০২৭`;
+  try{ await navigator.clipboard.writeText(t); msg("ক্যাপশন কপি হয়েছে! পোস্টে পেস্ট করো।"); }catch(e){ msg("কপি করা গেল না।"); }
 });
 $("sh").addEventListener("click", async () => {
   try{ const f = new File([await blob()], fname, {type:"image/png"}); await navigator.share({files:[f], text:"২০২৭ এর ফ্লাইটে আমার বোর্ডিং পাস! তোমারটা নাও।"}); }
@@ -662,6 +771,8 @@ function start(d){
   if(d && d.S) { S = Object.assign(S, d.S); view = d.view || "intro"; step = Math.min(d.step|0, Q.length-1); }
   show(view);
   if(view === "ask") renderQ();
+  if(view === "done") renderVs();
+  syncPhoto();
   document.fonts?.ready.then(draw);
   Promise.all([document.fonts?.load('800 60px "Baloo Da 2"'), document.fonts?.load('700 30px "Hind Siliguri"'), document.fonts?.load('600 30px "Hind Siliguri"')]).then(draw).catch(()=>{});
 }
